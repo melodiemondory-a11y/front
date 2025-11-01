@@ -1,0 +1,129 @@
+export default function Home() {
+  return (
+    <div>
+      <h1>Bienvenue sur ta plateforme Influenceur IA</h1>
+      <a href="/signup">Créer un compte</a> | <a href="/login">Se connecter</a>
+    </div>
+  )
+}
+import { useState } from 'react';
+
+export default function Signup() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  
+  const handleSignup = async () => {
+    const res = await fetch('http://localhost:8000/signup', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    alert('Token JWT: ' + data.token);
+  }
+
+  return (
+    <div>
+      <h1>Signup</h1>
+      <input placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
+      <input placeholder="Password" type="password" value={password} onChange={e=>setPassword(e.target.value)} />
+      <button onClick={handleSignup}>S’inscrire</button>
+    </div>
+  )
+}
+import { useState } from 'react';
+
+export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  
+  const handleLogin = async () => {
+    const res = await fetch('http://localhost:8000/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    alert('Token JWT: ' + data.token);
+  }
+
+  return (
+    <div>
+      <h1>Login</h1>
+      <input placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
+      <input placeholder="Password" type="password" value={password} onChange={e=>setPassword(e.target.value)} />
+      <button onClick={handleLogin}>Se connecter</button>
+    </div>
+  )
+}
+import { useState } from 'react';
+
+const templates = [
+  { id: 1, name: "Plage", prompt: "influenceur·se sur une plage tropicale" },
+  { id: 2, name: "Festival", prompt: "influenceur·se en festival de musique en soirée" },
+  { id: 3, name: "Voyage", prompt: "influenceur·se dans les rues de Paris" }
+];
+
+export default function Templates() {
+  const [selected, setSelected] = useState(null);
+
+  const handleGenerate = async () => {
+    if(!selected) return alert("Sélectionnez un template");
+    const res = await fetch("http://localhost:8000/generate_image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: selected.prompt })
+    });
+    const data = await res.json();
+    alert("Tâche en cours, ID : " + data.task_id);
+  }
+
+  return (
+    <div>
+      <h1>Choisissez un template</h1>
+      {templates.map(t=>(
+        <div key={t.id} onClick={()=>setSelected(t)} style={{border:selected?.id===t.id?'2px solid blue':'1px solid gray', padding:10, margin:5}}>
+          <h2>{t.name}</h2>
+          <p>{t.prompt}</p>
+        </div>
+      ))}
+      <button onClick={handleGenerate}>Générer</button>
+    </div>
+  )
+}
+import { useEffect, useState } from 'react';
+
+export default function Gallery() {
+  const [gallery, setGallery] = useState([]);
+
+  useEffect(()=>{
+    fetch("http://localhost:8000/gallery")
+      .then(res=>res.json())
+      .then(data=>setGallery(data.gallery));
+  },[]);
+
+  return (
+    <div>
+      <h1>Galerie</h1>
+      {gallery.map((file, idx)=>(
+        file.endsWith(".png") ? 
+        <img key={idx} src={`http://localhost:8000/uploads/${file}`} width={200} /> :
+        <video key={idx} src={`http://localhost:8000/uploads/${file}`} width={200} controls/>
+      ))}
+    </div>
+  )
+}
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "13.5.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  }
+}
