@@ -1,129 +1,264 @@
-export default function Home() {
-  return (
-    <div>
-      <h1>Bienvenue sur ta plateforme Influenceur IA</h1>
-      <a href="/signup">Créer un compte</a> | <a href="/login">Se connecter</a>
-    </div>
-  )
-}
-import { useState } from 'react';
-
-export default function Signup() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  
-  const handleSignup = async () => {
-    const res = await fetch('http://localhost:8000/signup', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email, password})
-    });
-    const data = await res.json();
-    alert('Token JWT: ' + data.token);
-  }
-
-  return (
-    <div>
-      <h1>Signup</h1>
-      <input placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
-      <input placeholder="Password" type="password" value={password} onChange={e=>setPassword(e.target.value)} />
-      <button onClick={handleSignup}>S’inscrire</button>
-    </div>
-  )
-}
-import { useState } from 'react';
-
-export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  
-  const handleLogin = async () => {
-    const res = await fetch('http://localhost:8000/login', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email, password})
-    });
-    const data = await res.json();
-    alert('Token JWT: ' + data.token);
-  }
-
-  return (
-    <div>
-      <h1>Login</h1>
-      <input placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
-      <input placeholder="Password" type="password" value={password} onChange={e=>setPassword(e.target.value)} />
-      <button onClick={handleLogin}>Se connecter</button>
-    </div>
-  )
-}
-import { useState } from 'react';
-
-const templates = [
-  { id: 1, name: "Plage", prompt: "influenceur·se sur une plage tropicale" },
-  { id: 2, name: "Festival", prompt: "influenceur·se en festival de musique en soirée" },
-  { id: 3, name: "Voyage", prompt: "influenceur·se dans les rues de Paris" }
-];
-
-export default function Templates() {
-  const [selected, setSelected] = useState(null);
-
-  const handleGenerate = async () => {
-    if(!selected) return alert("Sélectionnez un template");
-    const res = await fetch("http://localhost:8000/generate_image", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: selected.prompt })
-    });
-    const data = await res.json();
-    alert("Tâche en cours, ID : " + data.task_id);
-  }
-
-  return (
-    <div>
-      <h1>Choisissez un template</h1>
-      {templates.map(t=>(
-        <div key={t.id} onClick={()=>setSelected(t)} style={{border:selected?.id===t.id?'2px solid blue':'1px solid gray', padding:10, margin:5}}>
-          <h2>{t.name}</h2>
-          <p>{t.prompt}</p>
-        </div>
-      ))}
-      <button onClick={handleGenerate}>Générer</button>
-    </div>
-  )
-}
-import { useEffect, useState } from 'react';
-
-export default function Gallery() {
-  const [gallery, setGallery] = useState([]);
-
-  useEffect(()=>{
-    fetch("http://localhost:8000/gallery")
-      .then(res=>res.json())
-      .then(data=>setGallery(data.gallery));
-  },[]);
-
-  return (
-    <div>
-      <h1>Galerie</h1>
-      {gallery.map((file, idx)=>(
-        file.endsWith(".png") ? 
-        <img key={idx} src={`http://localhost:8000/uploads/${file}`} width={200} /> :
-        <video key={idx} src={`http://localhost:8000/uploads/${file}`} width={200} controls/>
-      ))}
-    </div>
-  )
-}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VirtuLook — Voyagez sans bouger</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
 {
-  "name": "frontend",
-  "version": "1.0.0",
+  "name": "virtulook-frontend",
+  "version": "0.1.0",
+  "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "next": "13.5.0",
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "framer-motion": "^10.12.16"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vite": "^5.0.0",
+    "@vitejs/plugin-react": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "postcss": "^8.4.0",
+    "autoprefixer": "^10.4.0"
   }
 }
+{
+  "compilerOptions": {
+    "target": "ES2021",
+    "useDefineForClassFields": true,
+    "lib": ["DOM","ES2021"],
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true
+  },
+  "include": ["src"]
+}
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  server: { port: 5173 }
+})
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+module.exports = {
+  content: ['./index.html', './src/**/*.{ts,tsx,js,jsx}'],
+  theme: {
+    extend: {
+      colors: {
+        amber: {
+          100: '#FFF7ED',
+          800: '#92400E'
+        }
+      }
+    }
+  },
+  plugins: [],
+}
+<svg width="240" height="60" viewBox="0 0 240 60" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <rect width="240" height="60" rx="12" fill="#F7F5F2" />
+  <text x="24" y="38" font-family="Inter, Arial, sans-serif" font-size="20" fill="#1F2937" font-weight="600">VirtuLook</text>
+  <circle cx="192" cy="30" r="10" fill="#F6D6C9" stroke="#E8CFC3" stroke-width="1" />
+</svg>
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App'
+import './index.css'
+
+createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+)
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background: #ffffff; color: #0f172a;}
+import React from 'react'
+import Header from './components/Header'
+import LandingHero from './components/LandingHero'
+import Studio from './components/Studio'
+
+export default function App() {
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="max-w-6xl mx-auto px-4">
+        <Header />
+        <main>
+          <LandingHero />
+          <Studio />
+        </main>
+      </div>
+    </div>
+  )
+}
+import React from 'react'
+
+export default function Header(){
+  return (
+    <header className="flex items-center justify-between py-6">
+      <div className="flex items-center gap-4">
+        <img src="/logo.svg" alt="VirtuLook" className="h-10" />
+      </div>
+      <nav className="flex items-center gap-4">
+        <a className="text-sm">Features</a>
+        <a className="text-sm">Pricing</a>
+        <button className="px-4 py-2 rounded-md bg-amber-100 text-amber-800 text-sm">Essayer</button>
+      </nav>
+    </header>
+  )
+}
+import React from 'react'
+import { motion } from 'framer-motion'
+
+export default function LandingHero(){
+  return (
+    <section className="py-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+      <div>
+        <motion.h1 initial={{ y: 10, opacity: 0 }} animate={{ y:0, opacity:1 }} className="text-4xl font-bold mb-4">Voyagez sans bouger — Créez des photos pro en 3 clics</motion.h1>
+        <p className="text-lg text-slate-600 mb-6">Importez une photo, choisissez un décor, téléchargez — votre feed n'a jamais été aussi varié.</p>
+        <div className="flex gap-4">
+          <button className="px-6 py-3 rounded-md bg-amber-100 text-amber-800 font-semibold">Essayer Gratuitement</button>
+          <button className="px-6 py-3 rounded-md border">Découvrir</button>
+        </div>
+      </div>
+      <div className="bg-amber-50 rounded-xl h-72 flex items-center justify-center">
+        <div className="text-center text-slate-500">Mock preview — lifestyle hero</div>
+      </div>
+    </section>
+  )
+}
+import React, { useState } from 'react'
+
+type Props = { apiUrl: string }
+
+export default function UploadPreview({ apiUrl }: Props){
+  const [file, setFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  function onChange(e: React.ChangeEvent<HTMLInputElement>){
+    const f = e.target.files?.[0] ?? null
+    setFile(f)
+    if (f) setPreview(URL.createObjectURL(f))
+  }
+
+  async function upload(){
+    if (!file) return
+    setLoading(true)
+    const fd = new FormData()
+    fd.append('image', file)
+    try {
+      const res = await fetch(`${apiUrl}/upload`, { method: 'POST', body: fd })
+      const json = await res.json()
+      // json.filename / json.url from backend
+      setLoading(false)
+      return json
+    } catch (err) {
+      console.error(err)
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div>
+      <input type="file" accept="image/*" onChange={onChange} />
+      {preview && <img src={preview} alt="preview" className="mt-4 max-h-64 rounded-lg" />}
+      <div className="mt-3">
+        <button onClick={upload} className="px-4 py-2 rounded bg-amber-100 text-amber-800" disabled={loading}>{loading ? 'Envoi...' : 'Téléverser'}</button>
+      </div>
+    </div>
+  )
+}
+import React, { useState } from 'react'
+import UploadPreview from './UploadPreview'
+
+const DECORS = [
+  { id: 'plage', name: 'Plage' },
+  { id: 'montagne', name: 'Montagne' },
+  { id: 'noel', name: 'Noël' },
+  { id: 'festival', name: 'Festival' }
+]
+
+export default function Studio(){
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+  const [selected, setSelected] = useState<string | null>(null)
+  const [result, setResult] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  async function generateMock(){
+    if (!selected) return
+    setLoading(true)
+    try {
+      const res = await fetch(`${apiUrl}/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decor: selected }) })
+      const json = await res.json()
+      // backend returns { url: '/generated/xxx.png' } or absolute URL
+      setResult(json.url)
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <section className="py-12">
+      <h3 className="text-2xl font-semibold mb-4">Studio</h3>
+      <div className="grid md:grid-cols-3 gap-6">
+        <div className="md:col-span-1 bg-gray-50 p-4 rounded-lg">
+          <UploadPreview apiUrl={apiUrl} />
+          <div className="mt-6">
+            <div className="text-sm text-slate-500 mb-2">Choisis un décor</div>
+            <div className="flex gap-2 flex-wrap">
+              {DECORS.map(d => (
+                <button key={d.id} onClick={() => setSelected(d.id)} className={`px-3 py-2 rounded ${selected===d.id? 'bg-amber-100 text-amber-800' : 'bg-white border'}`}>{d.name}</button>
+              ))}
+            </div>
+            <div className="mt-4">
+              <button onClick={generateMock} disabled={!selected || loading} className="px-4 py-2 rounded bg-amber-100 text-amber-800">{loading ? 'Génération...' : 'Générer'}</button>
+            </div>
+          </div>
+        </div>
+        <div className="md:col-span-2 bg-white p-6 rounded-lg">
+          <div className="h-96 flex items-center justify-center border-dashed border-2 border-gray-100 rounded-md">
+            {result ? <img src={result} alt="result" className="max-h-full max-w-full" /> : <div className="text-slate-400">Aperçu final (après génération)</div>}
+          </div>
+          {result && (
+            <div className="mt-4">
+              <a href={result} download className="px-4 py-2 rounded bg-amber-100 text-amber-800">Télécharger</a>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+node_modules/
+dist/
+.DS_Store
+.env
+.vscode/
